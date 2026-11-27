@@ -32,8 +32,8 @@ function draw() {
   loadPixels(); //load all pixels on Canvas
 
   //toggle functions
-  // majorityColour();
-  noGreenRightSide();
+  majorityColour();
+  // noGreenRightSide();
   // fiveColourPosterize();
   // horizontalMirror();
 
