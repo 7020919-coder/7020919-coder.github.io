@@ -8,23 +8,25 @@
 let spit = 5;
 let scale = 15;
 
-
 function setup() {
   createCanvas(500, 500);
-  
 }
 
 function draw() {
   background(255);
+  randomSeed(5);
   drawTree(width/2, height*.9, 90, 6);
 }
+
+
 
 function drawLine( x1,  y1,  x2,  y2,  depth) {
   //draw a line segment connecting (x1,y1) to (x2,y2)
   let size;
+  let growth;
   line(x1, y1, x2, y2);
   if(depth < 5){
-    strokeWeight(1);
+    strokeWeight(0);
     if(depth === 4){
       size = random(20,25);
     }
@@ -36,8 +38,10 @@ function drawLine( x1,  y1,  x2,  y2,  depth) {
     }
     else if(depth === 1){
       size = random(30,40);
-    }  
-    drawLeaf(x2, y2, size);
+    }
+    if(depth <= spit){ 
+      drawLeaf(x2, y2, size);
+    }
   }
 }
 
@@ -66,7 +70,7 @@ function drawTree(x1, y1, angle, depth) {
 }
 
 function keyPressed(){
-  if(key === "z" && spit > 1){
+  if(key === "z" && spit > 0){
     spit --;
   }
   else if(key === "x" && spit < 5){
