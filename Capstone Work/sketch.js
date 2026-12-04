@@ -7,9 +7,12 @@
 
 let pig;
 let bubble;
-let boatX;
+let rod;
+let motion;
+let boatX, boatY;
 let fishingTown; //fishing town dimensions -310,50
 let gameMode = "boating";
+
 
 async function loadAssets() {
   fishingTown = await loadImage("/assets/FIshing Town.jpg");
@@ -21,25 +24,35 @@ async function setup() {
   current = fishingTown;
   createCanvas(950, 700);
   pig = new boat(width / 2, height / 2);
-  bubble = new dock_point(random(300,width-300), random(400,height-300));
+  bubble = new dock_point(random(300, width - 300), random(400, height - 300));
+  rod = new fishing_rod(100, height-300, 700);
 }
 
 
 
 function draw() {
   if (gameMode === "boating") {
+
     background(0);
     current.resize(1000, 700);
     image(current, -50, 0);
     pig.move();
+    bubble.checkDist();
     pig.pages();
     pig.display();
     bubble.display();
+    bubble.checkDist();
   }
 
-  if(gameMode === "fishing"){
-    background(0);
-    image(current, 0, 0);
+  if (gameMode === "fishing") {
+    background(56, 213, 229);
+    fill(90, 142, 233);
+    rectMode(CORNER);
+    rect(0, height / 2, width, height / 2);
+    rod.display();
+    rod.swing();
+
+
   }
 }
 
@@ -60,7 +73,7 @@ class boat {
     rectMode(CENTER);
     fill(this.c);
     noStroke();
-    boatX = this.x;
+
     rect(this.x, this.y, this.size, this.size / 1.5);
     triangle(this.x + this.size / 2, this.y + this.size / 2, this.x + this.size / 2, this.y - this.size / 2, this.x + this.size, this.y);
     triangle(this.x - this.size / 2, this.y + this.size / 2, this.x - this.size / 2, this.y - this.size / 2, this.x - this.size, this.y);
@@ -86,6 +99,8 @@ class boat {
         this.y += this.ySpeed;
       }
     }
+    boatX = this.x;
+    boatY = this.y;
   }
 
   pages() {
@@ -128,9 +143,40 @@ class dock_point {
     }
   }
 
-  checkDist(){
-    if(boatX === this.x){
-      gameMode = "fishing";
+  checkDist() {
+    if (current === fishingSpot1) {
+      if (abs(pig.x - this.x) < 10) {
+        if (abs(pig.y - this.y) < 10) {
+          gameMode = "fishing";
+        }
+      }
     }
+  }
+}
+
+class fishing_rod {
+  //1. Constructor
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.size = 300;
+    this.c = "brown";
+  }
+
+  //2. Class Methods
+  display() {
+    fill(this.c);
+    rect(this.x, this.y, 30, this.size);
+  }
+
+  swing() {
+    angleMode(DEGREES);
+    push();
+    translate(this.x, this.y);
+    // motion = map(mouseX, 0, width, 180, 0);
+    stroke(0);
+    strokeWeight(12);
+    line(15,0,mouseX,mouseY-300);
+    pop();
   }
 }
