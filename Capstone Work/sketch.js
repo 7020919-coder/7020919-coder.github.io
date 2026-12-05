@@ -5,37 +5,39 @@
 // Extra for Experts:
 // - describe what you did to take this project "above and beyond"
 
-let pig;
-let bubble;
-let rod;
-let motion;
+
+let homeDock, fishingSpot1, castingBg;
+let canoe, pig, bubble, rod;
 let boatX, boatY;
-let fishingTown; //fishing town dimensions -310,50
 let gameMode = "boating";
 
 
 async function loadAssets() {
-  fishingTown = await loadImage("/assets/FIshing Town.jpg");
-  fishingSpot1 = await loadImage("/assets/Fishing Spot.jpg");
+  canoe = await loadImage("/assets/canoe.png");
+  homeDock = await loadImage("/assets/home_dock_background.png");
+  fishingSpot1 = await loadImage("/assets/fishing_zone_1_background.png");
+  castingBg = await loadImage("/assets/Casting_Background.png");
 }
 
 async function setup() {
   await loadAssets();
-  current = fishingTown;
-  createCanvas(950, 700);
-  pig = new boat(width / 2, height / 2);
-  bubble = new dock_point(random(300, width - 300), random(400, height - 300));
+  current = homeDock;
+  createCanvas(820, 500);
+  pig = new boat(width*0.39024, height*0.8);
+  bubble = new dock_point(random(100, width - 100), random(200, height - 100));
   rod = new fishing_rod(100, height-300, 700);
 }
 
-
-
 function draw() {
+  imageMode(CORNER);
   if (gameMode === "boating") {
 
+    //Backgound setup
     background(0);
-    current.resize(1000, 700);
-    image(current, -50, 0);
+    current.resize(820, 500);
+    image(current, 0, 0);
+
+    //Boat Functions and Docking Points
     pig.move();
     bubble.checkDist();
     pig.pages();
@@ -44,12 +46,16 @@ function draw() {
     bubble.checkDist();
   }
 
-  if (gameMode === "fishing") {
+  if (gameMode === "casting") {
+    
+    //Background setup
+    current = castingBg;
     background(56, 213, 229);
-    fill(90, 142, 233);
-    rectMode(CORNER);
-    rect(0, height / 2, width, height / 2);
-    rod.display();
+    image(current, 0, 0);
+
+
+    //Casting Functions
+    // rod.display();
     rod.swing();
 
 
@@ -70,14 +76,16 @@ class boat {
 
   //2. Class Methods
   display() {
-    rectMode(CENTER);
+    imageMode(CENTER);
+    // canoe.resize(129,64);
     fill(this.c);
     noStroke();
 
-    rect(this.x, this.y, this.size, this.size / 1.5);
-    triangle(this.x + this.size / 2, this.y + this.size / 2, this.x + this.size / 2, this.y - this.size / 2, this.x + this.size, this.y);
-    triangle(this.x - this.size / 2, this.y + this.size / 2, this.x - this.size / 2, this.y - this.size / 2, this.x - this.size, this.y);
+    // rect(this.x, this.y, this.size, this.size / 1.5);
+    // triangle(this.x + this.size / 2, this.y + this.size / 2, this.x + this.size / 2, this.y - this.size / 2, this.x + this.size, this.y);
+    // triangle(this.x - this.size / 2, this.y + this.size / 2, this.x - this.size / 2, this.y - this.size / 2, this.x - this.size, this.y);
 
+    image(canoe, this.x, this.y)
   }
 
   move() {
@@ -105,15 +113,17 @@ class boat {
 
   pages() {
     if (this.x > width) {
-      if (current === fishingTown) {
+      if (current === homeDock) {
         this.x = 20;
+        this.y = height*0.6;
+        canoe.resize(129,64);
         current = fishingSpot1;
       }
     }
     else if (this.x < 0) {
       if (current === fishingSpot1) {
         this.x = width - 20;
-        current = fishingTown;
+        current = homeDock;
       }
     }
   }
@@ -147,7 +157,7 @@ class dock_point {
     if (current === fishingSpot1) {
       if (abs(pig.x - this.x) < 10) {
         if (abs(pig.y - this.y) < 10) {
-          gameMode = "fishing";
+          gameMode = "casting";
         }
       }
     }
@@ -170,13 +180,8 @@ class fishing_rod {
   }
 
   swing() {
-    angleMode(DEGREES);
-    push();
-    translate(this.x, this.y);
-    // motion = map(mouseX, 0, width, 180, 0);
-    stroke(0);
-    strokeWeight(12);
-    line(15,0,mouseX,mouseY-300);
-    pop();
+    stroke(255);
+    strokeWeight(5);
+    line(width/2,height,mouseX,mouseY);
   }
 }
