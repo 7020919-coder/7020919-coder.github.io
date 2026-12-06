@@ -61,10 +61,10 @@ async function loadAssets() {
 async function setup() {
   await loadAssets();
   current = homeDock;
-  createCanvas(1080, 602);
+  createCanvas(1430, 815);
   pig = new boat(width * 0.39024, height * 0.8);
   bubble = new dock_point(random(100, width - 100), random(200, height - 100));
-  rod = new fishing_rod(100, height - 300, 700);
+  rod = new fishing_rod((width/2)-300, height-600);
 }
 
 // function resizeAll() {
@@ -88,8 +88,8 @@ function draw() {
 
     //Backgound setup
     background(0);
-    current.resize(1080, 602);
-    image(current, 0, 0);
+    current.resize(1445, 815);
+    image(current, -15, 0);
 
     //Boat Functions and Docking Points
     pig.move();
@@ -103,6 +103,7 @@ function draw() {
   if (gameMode === "casting") {
 
     //Background setup
+    castingBg.resize(1445, 815);
     current = castingBg;
     background(56, 213, 229);
     image(current, -10, 0);
@@ -113,6 +114,7 @@ function draw() {
     if (mouseIsPressed) {
       spotX = mouseX;
       spotY = mouseY;
+      spotY = constrain(mouseY, height*0.5, height);
       rod.display_PreCast();
     }
     else {
@@ -221,8 +223,8 @@ class dock_point {
 
   checkDist() {
     if (current === fishingSpot1) {
-      if (abs(pig.x - this.x) < 10) {
-        if (abs(pig.y - this.y) < 10) {
+      if (abs(pig.x - this.x) < 20) {
+        if (abs(pig.y - this.y) < 20) {
           gameMode = "casting";
         }
       }
@@ -252,30 +254,30 @@ class fishing_rod {
     if (!held) {
       imageMode(CORNER);
 
-      rodIdle1.resize(216, 449);
-      rodIdle2.resize(216, 449);
-      rodIdle3.resize(216, 449);
-      rodIdle4.resize(216, 449);
+      rodIdle1.resize(325, 674);
+      rodIdle2.resize(325, 674);
+      rodIdle3.resize(325, 674);
+      rodIdle4.resize(325, 674);
 
       this.tension = 0;
       if (this.counter < 100) {
-        image(rodIdle1, 200, 170);
+        image(rodIdle1, (width/2)-300, height-600);
         this.counter++;
       }
       else if (this.counter < 120) {
-        image(rodIdle2, 200, 170);
+        image(rodIdle2, (width/2)-300, height-600);
         this.counter++;
       }
       else if (this.counter < 150) {
-        image(rodIdle3, 200, 170);
+        image(rodIdle3, (width/2)-300, height-600);
         this.counter++;
       }
       else if (this.counter < 170) {
-        image(rodIdle4, 200, 170);
+        image(rodIdle4, (width/2)-300, height-600);
         this.counter++;
       }
       else {
-        image(rodIdle4, 200, 170);
+        image(rodIdle4, (width/2)-300, height-600);
         this.counter = 0;
       }
     }
@@ -285,39 +287,39 @@ class fishing_rod {
 
     imageMode(CORNER);
     for (let i = 0; i < 7; i++) {
-      rodPreCastImages[i].resize(264, 510);
+      rodPreCastImages[i].resize(396, 765);
     }
 
-    if (this.tension < 3) {
-      image(rodPreCastImages[0], 200, 400);
+    if (this.tension < 5) {
+      image(rodPreCastImages[0], (width/2)-300, height-500);
       this.tension++;
     }
-    else if (this.tension < 6) {
-      image(rodPreCastImages[1], 100, 0);
-      this.tension++;
-    }
-    else if (this.tension < 9) {
-      image(rodPreCastImages[2], 200, 0);
-      held = true;
-      this.tension++;
-    }
-    else if (this.tension < 12) {
-      image(rodPreCastImages[3], 200, 0);
-      held = true;
+    else if (this.tension < 10) {
+      image(rodPreCastImages[1], (width/2)-300, height-500);
       this.tension++;
     }
     else if (this.tension < 15) {
-      image(rodPreCastImages[4], 200, 0);
+      image(rodPreCastImages[2], (width/2)-300, height-500);
       held = true;
       this.tension++;
     }
-    else if (this.tension < 18) {
-      image(rodPreCastImages[5], 200, 0);
+    else if (this.tension < 20) {
+      image(rodPreCastImages[3], (width/2)-300, height-500);
+      held = true;
+      // this.tension++;
+    }
+    else if (this.tension < 25) {
+      image(rodPreCastImages[4], (width/2)-300, height-500);
+      held = true;
+      this.tension++;
+    }
+    else if (this.tension < 30) {
+      image(rodPreCastImages[5], (width/2)-300, height-500);
       held = true;
       this.tension++;
     }
     else {
-      image(rodPreCastImages[6], 200, 0);
+      image(rodPreCastImages[6], (width/2)-300, height-500);
       held = true;
     }
 
@@ -325,9 +327,9 @@ class fishing_rod {
 
   display_cast() {
     for (let i = 0; i < rodCastImages.length; i++) {
-      rodCastImages[i].resize(415, 510);
+      rodCastImages[i].resize(623, 765);
     }
-    image(rodCastImages[rodCastIndex], 400, 400);
+    image(rodCastImages[rodCastIndex], (width/2)-200, height-300);
     if(frameCount%3 === 0){
       if(rodCastIndex < 9){
         rodCastIndex++;
@@ -343,6 +345,7 @@ class fishing_rod {
   swing() {
     stroke(255);
     strokeWeight(5);
-    line(this.x+365, this.y-70, spotX, spotY);
+    line(this.x+200, this.y+40, spotX, spotY);
+
   }
 }
