@@ -131,21 +131,21 @@ class boat {
   }
 
   move() {
-    if (keyIsDown(RIGHT_ARROW)) {
+    if (keyIsDown("d")) {
       this.x += this.xSpeed;
-      if (keyIsDown(UP_ARROW)) {
+      if (keyIsDown("w")) {
         this.y -= this.ySpeed;
       }
-      if (keyIsDown(DOWN_ARROW)) {
+      if (keyIsDown("s")) {
         this.y += this.ySpeed;
       }
     }
-    else if (keyIsDown(LEFT_ARROW)) {
+    else if (keyIsDown("a")) {
       this.x -= this.xSpeed / 2;
-      if (keyIsDown(UP_ARROW)) {
+      if (keyIsDown("w")) {
         this.y -= this.ySpeed;
       }
-      if (keyIsDown(DOWN_ARROW)) {
+      if (keyIsDown("s")) {
         this.y += this.ySpeed;
       }
     }
