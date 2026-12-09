@@ -14,12 +14,16 @@ let hook, spotX, spotY;
 let canoe, pig, bubble, rod;
 let boatX, boatY;
 
+let now = false;
 let bait = false;
 let done = false;
 let casted = false;
 
-let startTime;
-let waitTime;
+let startTime, waitTime;
+let fishSpeed;
+
+let fishList = [];
+let fishSpawned = false;
 
 let rodIdleImages = [];
 let rodIdleIndex = 0;
@@ -27,7 +31,7 @@ let rodIdleIndex = 0;
 let rodCastImages = [];
 let rodCastIndex = 0;
 
-let gameMode = "casting";
+let gameMode = "boating";
 let held = false;
 
 //Code Setup -------------------------------------------------------
@@ -43,6 +47,7 @@ async function loadAssets() {
   homeDock = await loadImage("/assets/home_dock_background.png");
   fishingSpot1 = await loadImage("/assets/fishing_zone_1_background.png");
   castingBg = await loadImage("/assets/Casting_Background.png");
+  fishingBg = await loadImage("/assets/underwater_bg1.png");
 
   //animations
 
@@ -62,7 +67,7 @@ async function setup() {
   await loadAssets();
   current = homeDock;
   createCanvas(1430, 815);
-  startTime = millis(); //record the start time
+
 
   //Class Definitions
   pig = new boat(width * 0.39024, height * 0.8);
@@ -83,10 +88,14 @@ function draw() {
     image(current, -15, 0);
 
     //Boat Functions and Docking Points
+    pig.pages();
     pig.move();
     pig.display();
-    bubble.display();
-    bubble.checkDist();
+    
+    if(current === fishingSpot1){
+    bubble1.display();
+    bubble1.checkDist();
+    }
   }
 
   if (gameMode === "casting") {
@@ -96,12 +105,13 @@ function draw() {
     current = castingBg;
     background(56, 213, 229);
     image(current, -10, 0);
-    rod.cursor();
+    imageMode(CENTER);
     boatCastingView();
 
     //Casting Functions
 
     if (!casted) {//If casting action has already been performed
+      rod.cursor();
       if (mouseIsPressed) {
         spotX = mouseX;
         spotY = mouseY;
@@ -120,11 +130,31 @@ function draw() {
       }
     }
     else {
+      //Visualize Rod and Fishing Line
       rodCastImages[9].resize(623, 765);
       image(rodCastImages[9], (width / 2) - 200, height - 300);
       rod.swing();
+
+      //Spawn Fish after wait time
       timer(fishTime());
+      for (let i = 0; i < fishList.length; i++) {
+        fishList[i].move();
+        fishList[i].display();
+      }
+
+      //Removes Fish from array once it leaves the screen
+      // if (fishList[i].state === "gone") {
+      //   fishList.splice(i, 1);
+      // }
     }
+
+  }
+
+  if(gameMode === "fishing"){
+    background(0);
+    current = fishingBg;
+    current.resize(1445, 815);
+    image(current, 0, 0);
 
   }
 }
@@ -139,9 +169,11 @@ function boatCastingView() {
 function fishTime() {
 
   if (bait) {
+    fishSpeed = 3;
     return 5000;
   }
   else {
+    fishSpeed = 1;
     return 10000;
   }
 }
@@ -151,20 +183,38 @@ function timer(totalTime) {
   let elapsedTime = millis() - startTime;
   let remainingTime = totalTime - elapsedTime;
 
-  if (remainingTime < 0) {
-    fishApproach();
+
+  if (remainingTime <= 0) {
+    if (!fishSpawned) {
+      fishApproach();
+      fishSpawned = true;
+    }
+  }
+  else if (remainingTime > 0 && !fishSpawned) {
+   noStroke();
+    fill(255);
+    text("Time remaining: " + floor(remainingTime / 1000), spotX, spotY - 100);
+  }
+
+
+}
+
+function keyPressed() {
+  if (keyCode === 88) {
+    if (now) {
+      gameMode = "fishing";
+      now = false;
+    }
   }
 
 }
 
-
 function fishApproach() {
-  noStroke();
-  let spawnPointX = random(spotX - 100, spotX + 100);
-  let spawnPointY = random(spotY - 100, spotY + 100);
-  fill(0);
-  circle(spawnPointX, spawnPointY, 20);
+  randomSeed(5);
+  let newFish = new fish(spotX - 15, spotY + 15);
+  fishList.push(newFish);
 }
+
 
 // Game Classes-------------------------------------------------------------
 
@@ -207,7 +257,6 @@ class boat {
     }
     boatX = this.x;
     boatY = this.y;
-    this.pages();
   }
 
   pages() {
@@ -313,8 +362,13 @@ class fishing_rod {
         rodCastIndex++;
       }
       else {
-        // held = false;
-        done = true;
+        if (!done) {
+          // held = false;
+          done = true;
+          startTime = millis();
+          fishSpawned = false;
+          fishList = [];
+        }
       }
     }
 
@@ -324,8 +378,117 @@ class fishing_rod {
     stroke(255);
     strokeWeight(5);
     line(this.x + 200, this.y + 40, spotX, spotY);
-    bobber.resize(40,40);
-    image(bobber, spotX, spotY+1);
+    bobber.resize(40, 40);
+    image(bobber, spotX, spotY + 1);
     casted = true;
+
   }
+}
+
+class fish {
+
+  constructor(x, y) {
+
+    //Where the fish wants to go
+    this.target = createVector(x, y);
+
+    //random starting position around the bobber
+    this.position = createVector(x + random(-300, 300), y + random(-150, 150));
+
+    this.speed = fishSpeed;
+    this.size = 20;
+
+    this.state = "approaching";
+    this.waitStart = 0;
+
+    // Destination for leaving
+    this.exit = createVector(0, 0);
+
+  }
+
+  move() {
+
+    if (this.state === "approaching") {
+
+      let direction = p5.Vector.sub(this.target, this.position);
+
+      if (direction.mag() > this.speed) {
+
+        direction.normalize();
+        direction.mult(this.speed);
+
+        this.position.add(direction);
+
+      }
+      else {
+
+        this.position.set(this.target);
+
+        this.state = "waiting";
+        now = true;
+        this.waitStart = millis();
+
+      }
+
+    }
+
+    else if (this.state === "waiting") {
+
+      if (millis() - this.waitStart >= 3000) {
+
+        // Determine which side of the screen to leave through
+        let exitX;
+
+        if (this.position.x > width / 2) {
+          exitX = width + 50;
+        }
+        else {
+          exitX = -50;
+        }
+
+        this.exit = createVector(exitX, random(this.position.y, height));
+
+        this.state = "leaving";
+
+      }
+
+    }
+
+    else if (this.state === "leaving") {
+      this.dip();
+    }
+
+  }
+
+  display() {
+
+    noStroke();
+    fill(0, 0, 0, 130);
+
+    circle(this.position.x, this.position.y, this.size);
+
+    if (this.state === "waiting") {
+      text("Press X", this.position.x, this.position.y - 100);
+    }
+
+  }
+
+  dip() {
+
+    let direction = p5.Vector.sub(this.exit, this.position);
+
+    if (direction.mag() > 6) {
+
+      direction.normalize();
+      direction.mult(6);
+
+      this.position.add(direction);
+
+    }
+    else {
+      this.state = "gone";
+    }
+
+  }
+
 }
