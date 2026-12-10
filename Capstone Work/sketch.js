@@ -31,7 +31,7 @@ let rodIdleIndex = 0;
 let rodCastImages = [];
 let rodCastIndex = 0;
 
-let gameMode = "boating";
+let gameMode = "casting";
 let held = false;
 
 //Code Setup -------------------------------------------------------
@@ -71,7 +71,7 @@ async function setup() {
 
   //Class Definitions
   pig = new boat(width * 0.39024, height * 0.8);
-  bubble1 = new dock_point(random(100, width - 100), random(230, height - 100));
+  bubble1 = new dock_point(random(300, width - 300), random(250, height - 100));
   rod = new fishing_rod((width / 2) - 300, height - 600);
 }
 
@@ -91,10 +91,10 @@ function draw() {
     pig.pages();
     pig.move();
     pig.display();
-    
-    if(current === fishingSpot1){
-    bubble1.display();
-    bubble1.checkDist();
+
+    if (current === fishingSpot1) {
+      bubble1.display();
+      bubble1.checkDist();
     }
   }
 
@@ -110,16 +110,18 @@ function draw() {
 
     //Casting Functions
 
-    if (!casted) {//If casting action has already been performed
-      rod.cursor();
-      if (mouseIsPressed) {
+    if (!casted) {//If casting action has not been performed
+      
+      rod.cursor();//visualize hook cursor
+
+      if (mouseIsPressed) {//pull back rod
         spotX = mouseX;
         spotY = mouseY;
         spotY = constrain(mouseY, height * 0.5, height);
         image(rodCastImages[0], (width / 2) - 200, height - 300);
         held = true;
       }
-      else {
+      else { // cast rod
         if (held) {
           rod.display_cast();
           if (done) rod.swing();
@@ -129,20 +131,22 @@ function draw() {
         }
       }
     }
-    else {
+
+    else {//If casting action has already been performed
+      
       //Visualize Rod and Fishing Line
       rodCastImages[9].resize(623, 765);
       image(rodCastImages[9], (width / 2) - 200, height - 300);
       rod.swing();
 
       //Spawn Fish after wait time
-      timer(fishTime());
+      if (!fishSpawned) timer(fishTime());
       for (let i = 0; i < fishList.length; i++) {
         fishList[i].move();
         fishList[i].display();
       }
 
-      //Removes Fish from array once it leaves the screen
+      // //Removes Fish from array once it leaves the screen
       // if (fishList[i].state === "gone") {
       //   fishList.splice(i, 1);
       // }
@@ -150,17 +154,31 @@ function draw() {
 
   }
 
-  if(gameMode === "fishing"){
+  if (gameMode === "fishing") {
+
+    //Background Setup
     background(0);
     current = fishingBg;
     current.resize(1445, 815);
     image(current, 0, 0);
-
+    
+    //Fish Reel Minigame
+    reelFish();
   }
 }
 
 
 // Global Functions -------------------------------------------------
+
+function keyPressed() {
+  if (keyCode === 88) {
+    if (now) {
+      gameMode = "fishing";
+      now = false;
+    }
+  }
+
+}
 
 function boatCastingView() {
   image(boatInsides, width / 2, height - 300);
@@ -191,28 +209,28 @@ function timer(totalTime) {
     }
   }
   else if (remainingTime > 0 && !fishSpawned) {
-   noStroke();
+    noStroke();
     fill(255);
-    text("Time remaining: " + floor(remainingTime / 1000), spotX, spotY - 100);
+    textSize(25);
+    text("Time remaining: " + floor(remainingTime / 1000), spotX, spotY - 70);
   }
 
-
-}
-
-function keyPressed() {
-  if (keyCode === 88) {
-    if (now) {
-      gameMode = "fishing";
-      now = false;
-    }
-  }
 
 }
 
 function fishApproach() {
-  randomSeed(5);
+  // randomSeed(5);
   let newFish = new fish(spotX - 15, spotY + 15);
   fishList.push(newFish);
+}
+
+function reelFish(){
+  let reelX = width*0.75;
+  let reelY = height*0.75;
+
+  rect(reelX, reelY, 20);
+  // let reelPoint = createVector
+  // line()
 }
 
 
@@ -434,8 +452,8 @@ class fish {
 
     else if (this.state === "waiting") {
 
-      if (millis() - this.waitStart >= 3000) {
-
+      if (millis() - this.waitStart >= 2000) {
+        now = false;
         // Determine which side of the screen to leave through
         let exitX;
 
@@ -468,7 +486,9 @@ class fish {
     circle(this.position.x, this.position.y, this.size);
 
     if (this.state === "waiting") {
-      text("Press X", this.position.x, this.position.y - 100);
+      fill(255);
+      textSize(20);
+      text("Press X", this.position.x, this.position.y - 70);
     }
 
   }
@@ -487,6 +507,9 @@ class fish {
     }
     else {
       this.state = "gone";
+      startTime = millis();
+      fishSpawned = false;
+
     }
 
   }
