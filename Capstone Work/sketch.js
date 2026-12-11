@@ -11,8 +11,10 @@ let homeDock, fishingSpot1, castingBg;
 let boatInsides;
 let rodIdle1, rodIdle2, rodIdle3, rodIdle4;
 let hook, spotX, spotY;
-let canoe, pig, bubble, rod;
+let canoe, pig, bubble, rod, attention;
 let boatX, boatY;
+let fishSpawnPointX, fishSpawnPointY;
+let wait;
 
 let now = false;
 let bait = false;
@@ -31,7 +33,7 @@ let rodIdleIndex = 0;
 let rodCastImages = [];
 let rodCastIndex = 0;
 
-let gameMode = "casting";
+let gameMode = "fishing";
 let held = false;
 
 //Code Setup -------------------------------------------------------
@@ -42,6 +44,7 @@ async function loadAssets() {
   hook = await loadImage("/assets/hook_icon.png");
   boatInsides = await loadImage("/assets/BoatInsides.png");
   bobber = await loadImage("/assets/bob.png");
+  attention = await loadImage("/assets/attention.png");
 
   //backgrounds
   homeDock = await loadImage("/assets/home_dock_background.png");
@@ -102,6 +105,7 @@ function draw() {
 
     //Background setup
     castingBg.resize(1445, 815);
+    attention.resize(80, 80);
     current = castingBg;
     background(56, 213, 229);
     image(current, -10, 0);
@@ -111,7 +115,7 @@ function draw() {
     //Casting Functions
 
     if (!casted) {//If casting action has not been performed
-      
+
       rod.cursor();//visualize hook cursor
 
       if (mouseIsPressed) {//pull back rod
@@ -133,7 +137,7 @@ function draw() {
     }
 
     else {//If casting action has already been performed
-      
+
       //Visualize Rod and Fishing Line
       rodCastImages[9].resize(623, 765);
       image(rodCastImages[9], (width / 2) - 200, height - 300);
@@ -144,7 +148,11 @@ function draw() {
       for (let i = 0; i < fishList.length; i++) {
         fishList[i].move();
         fishList[i].display();
+        if (fishList[i].state === "approaching") {
+          image(attention, fishSpawnPointX, fishSpawnPointY - 40);
+        }
       }
+
 
       // //Removes Fish from array once it leaves the screen
       // if (fishList[i].state === "gone") {
@@ -161,7 +169,7 @@ function draw() {
     current = fishingBg;
     current.resize(1445, 815);
     image(current, 0, 0);
-    
+
     //Fish Reel Minigame
     reelFish();
   }
@@ -224,15 +232,52 @@ function fishApproach() {
   fishList.push(newFish);
 }
 
-function reelFish(){
-  let reelX = width*0.75;
-  let reelY = height*0.75;
-
-  rect(reelX, reelY, 20);
-  // let reelPoint = createVector
-  // line()
+function fishingMinigameBar(){
+  fill(224,3,3);
+  rectMode(CENTER);
+  rect(width/2, height*0.9, width, 60);
+  fill(255,221,0);
+  rect(width/2, height*0.9, width*0.5,60);
+  fill(71,185,71);
+  rect(width/2, height*0.9, width*0.2,60);
+  rectMode(CORNER);
 }
 
+function fishingMinigameRod(){
+  let x = 
+  fill(0,0,153);
+  rect()
+}
+
+function reelFish() {
+  
+  let reelX = width * 0.75;
+  let reelY = height * 0.75;
+  let reelPoint = createVector(200, 0);
+  rect(reelX, reelY, 20);
+  
+  // let endPoint = p5.Vector.sub(200, 0);
+  
+  //Appearances
+  strokeWeight(5);
+  stroke(255);
+  line(reelX, reelY, reelPoint.x, reelPoint.y);
+  stroke(0);
+  strokeWeight(1);
+
+  //minigame Features
+  fishingMinigameBar();
+  
+}
+
+// function attentionSeeker() {
+//   wait = millis();
+//   if (millis() - wait >= 2000) {
+//     if (fishList[i].state === "approaching") {
+//       image(attention, fishSpawnPointX, fishSpawnPointY - 40);
+//     }
+//   }
+// }
 
 // Game Classes-------------------------------------------------------------
 
@@ -411,7 +456,8 @@ class fish {
     this.target = createVector(x, y);
 
     //random starting position around the bobber
-    this.position = createVector(x + random(-300, 300), y + random(-150, 150));
+    this.position = createVector(x + random(-300, 300), y + random(-10, 150));
+
 
     this.speed = fishSpeed;
     this.size = 20;
@@ -484,6 +530,8 @@ class fish {
     fill(0, 0, 0, 130);
 
     circle(this.position.x, this.position.y, this.size);
+    fishSpawnPointX = this.position.x;
+    fishSpawnPointY = this.position.y;
 
     if (this.state === "waiting") {
       fill(255);
