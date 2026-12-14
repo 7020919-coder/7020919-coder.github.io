@@ -14,15 +14,18 @@ let hook, spotX, spotY;
 let canoe, pig, bubble, rod, attention;
 let boatX, boatY;
 let fishSpawnPointX, fishSpawnPointY;
-let wait;
+let wait, gameX;
 
 let now = false;
 let bait = false;
 let done = false;
 let casted = false;
+let fishingGame = false;
 
 let startTime, waitTime;
 let fishSpeed;
+let fishingMinigameSpeed = -1 //-8;
+let spaced = "none";
 
 let fishList = [];
 let fishSpawned = false;
@@ -35,6 +38,8 @@ let rodCastIndex = 0;
 
 let gameMode = "fishing";
 let held = false;
+
+
 
 //Code Setup -------------------------------------------------------
 
@@ -71,6 +76,8 @@ async function setup() {
   current = homeDock;
   createCanvas(1430, 815);
 
+  //Variables regarding canvas
+  gameX = width - 200;
 
   //Class Definitions
   pig = new boat(width * 0.39024, height * 0.8);
@@ -186,6 +193,20 @@ function keyPressed() {
     }
   }
 
+  if (keyCode === 32) {
+    if (fishingGame) {
+      if (gameX < 350 || gameX > 1070) {
+        spaced = "red";
+      }
+      else if (gameX < 604 || gameX > 830) {
+        spaced = "yellow";
+      }
+      else if (gameX < 810 && gameX > 610) {
+        spaced = "green";
+      }
+    }
+  }
+
 }
 
 function boatCastingView() {
@@ -232,32 +253,59 @@ function fishApproach() {
   fishList.push(newFish);
 }
 
-function fishingMinigameBar(){
-  fill(224,3,3);
+function fishingMinigameBar() {
+  fill(224, 3, 3);
   rectMode(CENTER);
-  rect(width/2, height*0.9, width, 60);
-  fill(255,221,0);
-  rect(width/2, height*0.9, width*0.5,60);
-  fill(71,185,71);
-  rect(width/2, height*0.9, width*0.2,60);
+  rect(width / 2, height * 0.9, width, 60);
+  fill(255, 221, 0);
+  rect(width / 2, height * 0.9, width * 0.5, 60);
+  fill(71, 185, 71);
+  rect(width / 2, height * 0.9, width * 0.15, 60);
   rectMode(CORNER);
 }
 
-function fishingMinigameRod(){
-  let x = 
-  fill(0,0,153);
-  rect()
+function fishingMinigameRod() {
+  //Visuals
+  rectMode(CENTER);
+  fill(0, 0, 153);
+  rect(gameX, height * 0.9, 10, 150);
+
+  //Direction & Speed
+  if (gameX <= 100) {
+    fishingMinigameSpeed = -fishingMinigameSpeed // + 2;
+  }
+  else if (gameX >= width - 100) {
+    fishingMinigameSpeed = -fishingMinigameSpeed // - 2;
+  }
+
+  //motion
+  fishingMinigameSpeed = constrain(fishingMinigameSpeed, -20, 20);
+  gameX += fishingMinigameSpeed;
+
+  //Checker
+  // if(gameX < 350 || gameX > 1070){
+  //   console.log("red");
+  // }
+  // else if(gameX < 604 || gameX > 830){
+  //   console.log("yellow");
+  // }
+  // else if(gameX < 810 && gameX > 610){
+  //   console.log("green");
+  // }
+
+
+  rectMode(CORNER);
 }
 
 function reelFish() {
-  
+
   let reelX = width * 0.75;
   let reelY = height * 0.75;
   let reelPoint = createVector(200, 0);
   rect(reelX, reelY, 20);
-  
+
   // let endPoint = p5.Vector.sub(200, 0);
-  
+
   //Appearances
   strokeWeight(5);
   stroke(255);
@@ -266,8 +314,16 @@ function reelFish() {
   strokeWeight(1);
 
   //minigame Features
+  fishingGame = true;
   fishingMinigameBar();
-  
+  fishingMinigameRod();
+
+  if(spaced === "green"){
+    //put a vector movement in
+    //the direction of where we want to go
+    //spaced = "none";
+  }
+
 }
 
 // function attentionSeeker() {
