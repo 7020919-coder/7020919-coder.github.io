@@ -15,16 +15,18 @@ let canoe, pig, bubble, rod, attention;
 let boatX, boatY;
 let fishSpawnPointX, fishSpawnPointY;
 let wait, gameX;
+let reelX, reelY;
 
 let now = false;
 let bait = false;
 let done = false;
 let casted = false;
 let fishingGame = false;
+let fishCaught = false;
 
 let startTime, waitTime;
 let fishSpeed;
-let fishingMinigameSpeed = -1 //-8;
+let fishingMinigameSpeed = -8;
 let spaced = "none";
 
 let fishList = [];
@@ -36,7 +38,10 @@ let rodIdleIndex = 0;
 let rodCastImages = [];
 let rodCastIndex = 0;
 
-let gameMode = "fishing";
+let fishShadowImages = [];
+let fishShadowIndex = 0;
+
+let gameMode = "boating";
 let held = false;
 
 
@@ -69,6 +74,11 @@ async function loadAssets() {
     rodCastImages.push(await loadImage("/assets/cast" + i + ".png"));
   }
 
+
+  //fish shadow animations
+  for (let i = 21; i < 25; i++) {
+    fishShadowImages.push(await loadImage("/assets/shadow" + i + "_nobg.png"));
+  }
 }
 
 async function setup() {
@@ -78,6 +88,8 @@ async function setup() {
 
   //Variables regarding canvas
   gameX = width - 200;
+  reelX = width * 0.75;
+  reelY = height * 0.75;
 
   //Class Definitions
   pig = new boat(width * 0.39024, height * 0.8);
@@ -119,52 +131,63 @@ function draw() {
     imageMode(CENTER);
     boatCastingView();
 
-    //Casting Functions
+    if (!fishCaught) { //Checking if fishing minigame has not been played
 
-    if (!casted) {//If casting action has not been performed
+      //Casting Functions
+      if (!casted) {//If casting action has not been performed
 
-      rod.cursor();//visualize hook cursor
+        rod.cursor();//visualize hook cursor
 
-      if (mouseIsPressed) {//pull back rod
-        spotX = mouseX;
-        spotY = mouseY;
-        spotY = constrain(mouseY, height * 0.5, height);
-        image(rodCastImages[0], (width / 2) - 200, height - 300);
-        held = true;
+        if (mouseIsPressed) {//pull back rod
+          spotX = mouseX;
+          spotY = mouseY;
+          spotY = constrain(mouseY, height * 0.5, height);
+          image(rodCastImages[0], (width / 2) - 200, height - 300);
+          held = true;
+        }
+        else { // cast rod
+          if (held) {
+            rod.display_cast();
+            if (done) rod.swing();
+          }
+          else {
+            rod.display_Idle();
+          }
+        }
       }
-      else { // cast rod
-        if (held) {
-          rod.display_cast();
-          if (done) rod.swing();
+
+      else {//If casting action has already been performed
+
+        //Visualize Rod and Fishing Line
+        rodCastImages[9].resize(623, 765);
+        image(rodCastImages[9], (width / 2) - 200, height - 300);
+        rod.swing();
+
+        //Spawn Fish after wait time
+        if (!fishSpawned) {
+          timer(fishTime());
         }
-        else {
-          rod.display_Idle();
+        for (let i = 0; i < fishList.length; i++) {
+          fishList[i].move();
+          fishList[i].display();
+          if (fishList[i].state === "approaching") {
+            image(attention, fishSpawnPointX, fishSpawnPointY - 40);
+          }
         }
+
+
+        // //Removes Fish from array once it leaves the screen
+        // if (fishList[i].state === "gone") {
+        //   fishList.splice(i, 1);
+        // }
       }
     }
 
-    else {//If casting action has already been performed
-
-      //Visualize Rod and Fishing Line
-      rodCastImages[9].resize(623, 765);
-      image(rodCastImages[9], (width / 2) - 200, height - 300);
-      rod.swing();
-
-      //Spawn Fish after wait time
-      if (!fishSpawned) timer(fishTime());
-      for (let i = 0; i < fishList.length; i++) {
-        fishList[i].move();
-        fishList[i].display();
-        if (fishList[i].state === "approaching") {
-          image(attention, fishSpawnPointX, fishSpawnPointY - 40);
-        }
-      }
-
-
-      // //Removes Fish from array once it leaves the screen
-      // if (fishList[i].state === "gone") {
-      //   fishList.splice(i, 1);
-      // }
+    else { // If fishing minigame has been completed
+      //animate rod pulling the fish
+      //pull up success message
+      //add fish to inventory & fish database
+      //reset to no fish caught and not casted
     }
 
   }
@@ -204,6 +227,8 @@ function keyPressed() {
       else if (gameX < 810 && gameX > 610) {
         spaced = "green";
       }
+      console.log(spaced);
+      updateReel();
     }
   }
 
@@ -253,6 +278,20 @@ function fishApproach() {
   fishList.push(newFish);
 }
 
+// function checker(){
+//     //Checker
+//   // if(gameX < 350 || gameX > 1070){
+//   //   console.log("red");
+//   // }
+//   // else if(gameX < 604 || gameX > 830){
+//   //   console.log("yellow");
+//   // }
+//   // else if(gameX < 810 && gameX > 610){
+//   //   console.log("green");
+//   // }
+
+// }
+
 function fishingMinigameBar() {
   fill(224, 3, 3);
   rectMode(CENTER);
@@ -264,6 +303,30 @@ function fishingMinigameBar() {
   rectMode(CORNER);
 }
 
+function updateReel() {
+  if (spaced === "green") {
+    if (reelX > 256) {
+      reelX -= (reelX / reelY) * 100;
+      reelY -= (reelY / reelX) * 200;
+      spaced = "none";
+    }
+    else {
+      reelX = 200;
+      reelY = -10;
+    }
+  }
+  else if (spaced === "yellow") {
+    reelX += (reelX / reelY) * 50;
+    reelY += (reelY / reelX) * 100;
+    spaced = "none";
+  }
+  else if (spaced === "red") {
+    reelX += (reelX / reelY) * 100;
+    reelY += (reelY / reelX) * 200;
+    spaced = "none";
+  }
+}
+
 function fishingMinigameRod() {
   //Visuals
   rectMode(CENTER);
@@ -272,36 +335,22 @@ function fishingMinigameRod() {
 
   //Direction & Speed
   if (gameX <= 100) {
-    fishingMinigameSpeed = -fishingMinigameSpeed // + 2;
+    fishingMinigameSpeed = -fishingMinigameSpeed + 2;
   }
   else if (gameX >= width - 100) {
-    fishingMinigameSpeed = -fishingMinigameSpeed // - 2;
+    fishingMinigameSpeed = -fishingMinigameSpeed - 2;
   }
 
   //motion
   fishingMinigameSpeed = constrain(fishingMinigameSpeed, -20, 20);
   gameX += fishingMinigameSpeed;
 
-  //Checker
-  // if(gameX < 350 || gameX > 1070){
-  //   console.log("red");
-  // }
-  // else if(gameX < 604 || gameX > 830){
-  //   console.log("yellow");
-  // }
-  // else if(gameX < 810 && gameX > 610){
-  //   console.log("green");
-  // }
-
-
   rectMode(CORNER);
 }
 
 function reelFish() {
-
-  let reelX = width * 0.75;
-  let reelY = height * 0.75;
   let reelPoint = createVector(200, 0);
+  //change to fish shadow animations
   rect(reelX, reelY, 20);
 
   // let endPoint = p5.Vector.sub(200, 0);
@@ -313,16 +362,21 @@ function reelFish() {
   stroke(0);
   strokeWeight(1);
 
+  //Check if minigame complete
+  if (reelX >= width) {
+    fishCaught = true;
+    gameMode = "casting";
+  }
+  if (reelY <= 0) {
+    fishCaught = true;
+    gameMode = "casting";
+  }
+
   //minigame Features
   fishingGame = true;
   fishingMinigameBar();
   fishingMinigameRod();
 
-  if(spaced === "green"){
-    //put a vector movement in
-    //the direction of where we want to go
-    //spaced = "none";
-  }
 
 }
 
