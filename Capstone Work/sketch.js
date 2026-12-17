@@ -41,7 +41,7 @@ let rodCastIndex = 0;
 let fishShadowImages = [];
 let fishShadowIndex = 0;
 
-let gameMode = "boating";
+let gameMode = "fishing";
 let held = false;
 
 
@@ -78,6 +78,11 @@ async function loadAssets() {
   //fish shadow animations
   for (let i = 21; i < 25; i++) {
     fishShadowImages.push(await loadImage("/assets/shadow" + i + "_nobg.png"));
+  }
+
+  //fish shadow resize
+  for (let i = 0; i < fishShadowImages.length; i++) {
+    fishShadowImages[i].resize(110, 110);
   }
 }
 
@@ -202,6 +207,9 @@ function draw() {
 
     //Fish Reel Minigame
     reelFish();
+    attention.resize(80, 80);
+    image(attention, reelX-30, reelY - 80);
+
   }
 }
 
@@ -228,7 +236,6 @@ function keyPressed() {
         spaced = "green";
       }
       console.log(spaced);
-      updateReel();
     }
   }
 
@@ -325,6 +332,10 @@ function updateReel() {
     reelY += (reelY / reelX) * 200;
     spaced = "none";
   }
+  else if (spaced === "none") {
+    reelX += (reelX / reelY) * 0.15;
+    reelY += (reelY / reelX) * 0.075;
+  }
 }
 
 function fishingMinigameRod() {
@@ -350,17 +361,36 @@ function fishingMinigameRod() {
 
 function reelFish() {
   let reelPoint = createVector(200, 0);
-  //change to fish shadow animations
+  fill(255);
   rect(reelX, reelY, 20);
 
   // let endPoint = p5.Vector.sub(200, 0);
 
-  //Appearances
+  //Line Appearances
   strokeWeight(5);
   stroke(255);
   line(reelX, reelY, reelPoint.x, reelPoint.y);
   stroke(0);
   strokeWeight(1);
+
+  //fish Shadow
+  imageMode(CENTER);
+  image(fishShadowImages[fishShadowIndex], reelX, reelY);
+  if (frameCount % 3 === 0) {
+    if (fishShadowIndex < 3) {
+      fishShadowIndex++;
+    }
+    else {
+      fishShadowIndex = 0;
+    }
+  }
+  imageMode(CORNER);
+
+  //minigame Features
+  fishingGame = true;
+  updateReel();
+  fishingMinigameBar();
+  fishingMinigameRod();
 
   //Check if minigame complete
   if (reelX >= width) {
@@ -370,14 +400,7 @@ function reelFish() {
   if (reelY <= 0) {
     fishCaught = true;
     gameMode = "casting";
-  }
-
-  //minigame Features
-  fishingGame = true;
-  fishingMinigameBar();
-  fishingMinigameRod();
-
-
+  } 
 }
 
 // function attentionSeeker() {
