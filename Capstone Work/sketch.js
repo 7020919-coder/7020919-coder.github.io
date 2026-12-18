@@ -28,6 +28,7 @@ let startTime, waitTime;
 let fishSpeed;
 let fishingMinigameSpeed = -8;
 let spaced = "none";
+let counter = 0;
 
 let fishList = [];
 let fishSpawned = false;
@@ -40,6 +41,9 @@ let rodCastIndex = 0;
 
 let fishShadowImages = [];
 let fishShadowIndex = 0;
+
+let rodReelImages = [];
+let rodReelIndex = 0;
 
 let gameMode = "fishing";
 let held = false;
@@ -83,6 +87,14 @@ async function loadAssets() {
   //fish shadow resize
   for (let i = 0; i < fishShadowImages.length; i++) {
     fishShadowImages[i].resize(110, 110);
+  }
+
+  //rod tense & reel animations
+  for (let i = 1; i <= 5; i++) {
+    rodReelImages.push(await loadImage("/assets/rod_tense" + i + ".png"));
+  }
+  for (let i = 1; i <= 3; i++) {
+    rodReelImages.push(await loadImage("/assets/rod_reel" + i + ".png"));
   }
 }
 
@@ -190,6 +202,27 @@ function draw() {
 
     else { // If fishing minigame has been completed
       //animate rod pulling the fish
+      for(let i = 0; i < rodReelImages.length; i++){
+        rodReelImages[i].resize(0.75 * 740, 0.75 * 1208);
+      }
+
+
+      image(rodReelImages[rodReelIndex], (width / 2) - 380, height - 400);
+      if (frameCount % 10 === 0) {
+        if (rodReelIndex < 5) {
+          rodReelIndex++;
+        }
+        else{
+          if(counter < 3){
+            rodReelIndex = 0;
+            counter++;
+          }
+          else if(rodReelIndex < 7){
+            rodReelIndex++;
+          }
+          
+        }
+      }
       //pull up success message
       //add fish to inventory & fish database
       //reset to no fish caught and not casted
@@ -208,7 +241,7 @@ function draw() {
     //Fish Reel Minigame
     reelFish();
     attention.resize(80, 80);
-    image(attention, reelX-30, reelY - 80);
+    image(attention, reelX - 30, reelY - 80);
 
   }
 }
@@ -400,7 +433,7 @@ function reelFish() {
   if (reelY <= 0) {
     fishCaught = true;
     gameMode = "casting";
-  } 
+  }
 }
 
 // function attentionSeeker() {
